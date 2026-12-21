@@ -25,7 +25,7 @@ Stop for a new entry: close minus 2 ATR [GUESS]. Target: the 60-session high [GU
 
 A hard rule that fires means EXIT. A trim rule that fires means TRIM. A soft rule that fires means REVIEW.
 
-Stops [GUESS]:
+Stops [GUESS]. A stop written in the watchlist's Trim at column (such as `160 (25%, then stop 139)`) replaces these defaults:
 
 - Before any trim: the Stop in the watchlist; with none given, entry price minus 2 ATR.
 - After the first trim is done: the stop moves up to the entry price.
