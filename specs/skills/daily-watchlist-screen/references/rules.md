@@ -23,17 +23,24 @@ Stop for a new entry: close minus 2 ATR [GUESS]. Target: the 60-session high [GU
 
 ## Exit checklist (names held)
 
-A hard rule that fires means EXIT. A soft rule that fires means REVIEW.
+A hard rule that fires means EXIT. A trim rule that fires means TRIM. A soft rule that fires means REVIEW.
+
+Stops [GUESS]:
+
+- Before any trim: the Stop in the watchlist; with none given, entry price minus 2 ATR.
+- After the first trim is done: the stop moves up to the entry price.
+- After the last listed trim is done: a trailing stop, the highest close since entry minus 3 ATR, never lower than the stop before it.
 
 | ID | Check             | Fires when                                                                                          | Kind |
 | -- | ----------------- | --------------------------------------------------------------------------------------------------- | ---- |
-| X1 | Stop hit          | close is at or below the stop in the watchlist; with none given, entry price minus 2 ATR [GUESS]    | hard |
+| X1 | Stop hit          | close is at or below the current stop (see Stops above)                                             | hard |
 | X2 | Trend broken      | close has been below the 50-day SMA for 2 sessions in a row [GUESS]                                 | hard |
 | X3 | Momentum fading   | MACD crossed below its signal in the last 5 sessions and RSI(14) is below 50 [GUESS]                | soft |
 | X4 | Overextended      | RSI(14) is above 75, or close is more than 2.5 ATR above the 20-day EMA [GUESS]                     | soft |
-| X5 | Target reached    | the gain is 3R or more, where R is entry price minus the stop [GUESS]                               | soft |
+| X5 | Target reached    | the gain is 3R or more, where R is entry price minus the first stop [GUESS]                         | soft |
 | X6 | Earnings ahead    | the next earnings date is within 5 trading days [GUESS]                                             | soft |
 | X7 | Time stop         | held more than 30 sessions with a gain under 1R [GUESS]                                             | soft |
+| X8 | Trim level        | close is at or above a trim level in the watchlist's Trim at column that is not marked done         | trim |
 
 ## Verdicts
 
@@ -46,5 +53,6 @@ Names not held [GUESS]:
 Names held [GUESS]:
 
 - EXIT: any hard exit rule fires.
-- REVIEW: no hard rule fires, and at least one soft rule fires or is unknown.
+- TRIM: no hard rule fires, and the close has reached a trim level not yet done. The answer names the level and the share of the position the watchlist gives for it.
+- REVIEW: no hard or trim rule fires, and at least one soft rule fires or is unknown.
 - HOLD: no exit rule fires.

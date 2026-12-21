@@ -19,7 +19,7 @@ A rule tagged [GUESS] is a default the owner has not confirmed yet. It is applie
 
 1. Data, in one step for every name at once: `quote` with all the symbols and SPY together; `price_history` daily over `1y` for each symbol and for SPY; `estimates` for each symbol, for its next earnings date. Estimates need a Tauric key; without one, every earnings check is unknown.
 2. Indicators, one `indicators` call per symbol in parallel, on its price history referenced whole, with exactly these six: sma 50/200, ema 20, rsi 14, macd 12/26/9, atr 14, adx 14. Set `from` about ten sessions back so recent crossings come with their dates. SPY needs only sma 50/200.
-3. Arithmetic goes through `calc`, never by hand: distances from an average in ATRs, the 20-session average volume from the `volumes` column, the 60-session high from `highs`, stop and target levels, and for held names the gain in R and the sessions held.
+3. Arithmetic goes through `calc`, never by hand: distances from an average in ATRs, the 20-session average volume from the `volumes` column, the 60-session high from `highs`, stop and target levels, and for held names the gain in R, the sessions held, the highest close since entry and the current stop.
 4. Each check is pass, fail or unknown. Unknown means the data was not there; it is never counted as a pass.
 5. Each name gets the verdict `references/rules.md` defines, from its checks.
 
@@ -49,6 +49,7 @@ Short, in this order:
       "checks": { "E1": "pass", "E2": "fail", "E7": "unknown" },
       "stop": null,
       "target": null,
+      "next_trim": null,
       "note": ""
     }
   ],
