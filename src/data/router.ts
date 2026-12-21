@@ -68,9 +68,14 @@ export type Providers = { readonly [Name in ProviderName]?: DataProvider };
 
 /**
  * What adds a capability no source here serves: a Tauric key, for the capabilities named, run as
- * `app key tauric`. Without it (or for another capability) the answer only says it is not available.
+ * `app key tauric`, or for some (`free`) a setting that turns on a free source, as said there. Without
+ * either (or for another capability) the answer only says it is not available.
  */
-export type KeyFix = { app: string; capabilities: ReadonlySet<Capability> };
+export type KeyFix = {
+  app: string;
+  capabilities: ReadonlySet<Capability>;
+  free?: { readonly [Name in Capability]?: string };
+};
 
 export function route(providers: Providers, { keyFix }: { keyFix?: KeyFix } = {}): Routed {
   const available = new Set<Capability>();
@@ -118,7 +123,11 @@ async function call(
     throw new DataError(
       "not_configured",
       keyFix?.capabilities.has(capability)
-        ? message("data.needsKey", { capability: CAPABILITY_LABELS[capability], app: keyFix.app })
+        ? message("data.needsKey", {
+            capability: CAPABILITY_LABELS[capability],
+            app: keyFix.app,
+            ...(keyFix.free?.[capability] ? { free: keyFix.free[capability] } : {}),
+          })
         : message("data.notAvailable", { capability: CAPABILITY_LABELS[capability] }),
       {
         source: CAPABILITY_LABELS[capability],

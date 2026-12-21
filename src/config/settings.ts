@@ -87,6 +87,10 @@ export type Settings = {
    */
   namedBy?: string;
   tauricKey?: string;
+  /** Your name and email for the SEC's EDGAR, which turns on its filings. */
+  secUserAgent?: string;
+  /** A FRED API key, which turns on FRED's macro series. */
+  fredKey?: string;
   /** Whether sessions are copied to Tauric. Off unless set on; an unreadable value is off. */
   sync: boolean;
   /** Whether sync was set at all (on or off); until it is, an interactive run asks. */
@@ -157,6 +161,13 @@ export async function loadSettings(
   ) as { [P in HostedProvider]?: string };
   // Tauric's key serves its data as well as its model.
   const tauricKey = hostedKeys.tauric;
+  // The free data sources' settings: the SEC asks for a name and an email, on one line.
+  const fredKey = keyFromEnv(ENV.fredKey);
+  let secUserAgent = fromEnv(ENV.secUserAgent);
+  if (secUserAgent !== undefined && !/^[^\r\n]{0,200}\S+@\S+\.\S+[^\r\n]{0,200}$/.test(secUserAgent)) {
+    problems.push(message("config.badSecUserAgent", { name: ENV.secUserAgent }));
+    secUserAgent = undefined;
+  }
 
   // "provider-default" leaves it to the provider, over a level the file sets.
   const reasoningSetting = flags.reasoning ?? file.reasoning;
@@ -272,6 +283,7 @@ export async function loadSettings(
     ...new Set(
       [
         env[ENV.modelKey],
+        env[ENV.fredKey],
         ...Object.values(KEY_VARS).flatMap((names) => names.map((name) => env[name])),
         ...Object.values(credentials),
       ]
@@ -301,6 +313,8 @@ export async function loadSettings(
           ? { namedBy: CONFIG_FILE }
           : {}),
     ...(tauricKey ? { tauricKey } : {}),
+    ...(secUserAgent ? { secUserAgent } : {}),
+    ...(fredKey ? { fredKey } : {}),
     sync,
     syncAsked,
     keys,

@@ -13,6 +13,9 @@
 export const REQUEST_MS = {
   tauric: 30_000,
   polymarket: 10_000,
+  /** SEC EDGAR, each request including a filing's whole primary document. */
+  edgar: 60_000,
+  fred: 30_000,
   /** Yahoo, every request including its cookie set-up and the answer's body. */
   yahoo: 30_000,
   /** The model server's model list, asked once for the context window. */

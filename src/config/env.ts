@@ -18,6 +18,10 @@ export const ENV = {
   model: envName("MODEL"),
   modelKey: envName("MODEL_API_KEY"),
   tauricKey: "TAURIC_API_KEY",
+  /** Your name and email, which the SEC asks of clients of EDGAR: turns on SEC EDGAR filings. */
+  secUserAgent: "SEC_USER_AGENT",
+  /** A free FRED API key: turns on FRED macro series. */
+  fredKey: "FRED_API_KEY",
   sync: envName("SYNC"),
   /** Set to anything: no check for a newer release. */
   noUpdateCheck: envName("NO_UPDATE_CHECK"),

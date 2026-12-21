@@ -214,7 +214,14 @@ function sessionInfo(
     provider: model.provider,
     contextWindow: context.window,
     session: session.id,
-    data: message(settings.tauricKey ? "app.dataTauric" : "app.dataYahoo"),
+    data: settings.tauricKey
+      ? message("app.dataTauric")
+      : message("app.dataYahoo", {
+          free: [
+            ...(settings.secUserAgent ? ["SEC EDGAR filings"] : []),
+            ...(settings.fredKey ? ["FRED macro series"] : []),
+          ],
+        }),
     tauricKey: Boolean(settings.tauricKey),
     ...(catalog
       ? (() => {
