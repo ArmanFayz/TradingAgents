@@ -339,7 +339,8 @@ event odds from Polymarket; the rest is not available.
   "app.queuedMore": ({ count }: { count: number }) => `+${count} more queued`,
   "app.queuePaused": () => "Queue paused: Enter sends the next one, Up takes it back",
   "app.dataTauric": () => "Tauric Research",
-  "app.dataYahoo": () => "Yahoo prices only",
+  "app.dataYahoo": ({ free }: { free: string[] }) =>
+    free.length ? `Yahoo prices, ${free.join(", ")}` : "Yahoo prices only",
   "app.interrupted": () => "This question did not finish: the session ended while it ran.",
   "app.stoppedUnexpectedly": ({ reason }: { reason: string }) => `The run stopped unexpectedly: ${reason}`,
   "app.stoppedAtLimit": ({ cap }: { cap: string }) => `stopped at its ${CAP_WORDS[cap] ?? cap} limit`,
@@ -635,6 +636,8 @@ event odds from Polymarket; the rest is not available.
   "config.emptyVariable": ({ name }: { name: string }) =>
     `${name} is set but empty; unset it or give it a value`,
   "config.keyTooShort": ({ name }: { name: string }) => `${name} is too short to be a key`,
+  "config.badSecUserAgent": ({ name }: { name: string }) =>
+    `${name} must give your name and email on one line, such as "Jane Doe jane@example.com"`,
   "config.keyOneLine": () => "a key is one non-empty line",
   "config.badModel": ({ where, problem }: { where: string; problem: string }) => `${where}: ${problem}`,
   "config.modelForm": ({ providers }: { providers: string }) =>
@@ -698,8 +701,10 @@ event odds from Polymarket; the rest is not available.
   // Data
   "data.notAvailable": ({ capability }: { capability: string }) =>
     `${capability}: not available in this setup.`,
-  "data.needsKey": ({ capability, app }: { capability: string; app: string }) =>
-    `${capability}: needs a Tauric API key. Add one with \`${app} key tauric\` or TAURIC_API_KEY. ${getOne()}`,
+  "data.needsKey": ({ capability, app, free }: { capability: string; app: string; free?: string }) =>
+    `${capability}: needs a Tauric API key${free ? `, or ${free}` : ""}. Add a key with \`${app} key tauric\` or TAURIC_API_KEY. ${getOne()}`,
+  "data.freeFilings": () => "set SEC_USER_AGENT to your name and email to read them free from SEC EDGAR",
+  "data.freeMacro": () => "set FRED_API_KEY to a free FRED API key to read them from FRED",
   "data.listingNotServed": () => "it does not serve this listing",
   "data.attempt": ({ source, outcome, detail }: { source: string; outcome: string; detail: string }) =>
     `${source} ${

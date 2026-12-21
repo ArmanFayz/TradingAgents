@@ -19,7 +19,11 @@ import {
 } from "../contracts/index.js";
 import { DEFAULT_LIMITS, type Limits, MODEL, SYNC } from "../contracts/limits.js";
 import type { Capability, DailyBars, PriceHistory } from "../data/capabilities.js";
+import { EdgarClient } from "../data/edgar/client.js";
+import { edgarProvider } from "../data/edgar/provider.js";
 import { DataError } from "../data/errors.js";
+import { FredClient } from "../data/fred/client.js";
+import { fredProvider } from "../data/fred/provider.js";
 import { PolymarketClient } from "../data/polymarket/client.js";
 import { polymarketProvider } from "../data/polymarket/provider.js";
 import { CAPABILITY_LABELS, type KeyFix, type Providers, route } from "../data/router.js";
@@ -44,6 +48,9 @@ type EngineSettings = {
   /** What a question and its agents may use; the defaults (step guards only) unless given. */
   limits?: Limits;
   tauricKey?: string;
+  /** Your name and email for SEC EDGAR, and a FRED key: each turns on that free source. */
+  secUserAgent?: string;
+  fredKey?: string;
   version: string;
   /** The clock turns are dated by (tests fix it). */
   today?: Date;
@@ -171,6 +178,7 @@ export function createEngine(settings: EngineSettings): Engine {
               ROUTES[capability].includes("tauric"),
             ),
           ),
+          free: { filings: message("data.freeFilings"), macroSeries: message("data.freeMacro") },
         };
   const { capabilities: data, available: served } = route(
     settings.providers ?? dataProviders(settings, clock),
@@ -258,9 +266,12 @@ export function createEngine(settings: EngineSettings): Engine {
   });
 }
 
-/** The providers a setup has: Tauric with a key; Yahoo and Polymarket need none. */
+/**
+ * The providers a setup has: Tauric with a key; SEC EDGAR with your name and email, FRED with a free
+ * key; Yahoo and Polymarket need none.
+ */
 export function dataProviders(
-  settings: Pick<EngineSettings, "tauricKey" | "fetch">,
+  settings: Pick<EngineSettings, "tauricKey" | "secUserAgent" | "fredKey" | "fetch">,
   clock: Clock = () => new Date(),
 ): Providers {
   return {
@@ -269,6 +280,26 @@ export function dataProviders(
           tauric: tauricProvider(
             new TauricClient({
               apiKey: settings.tauricKey,
+              ...(settings.fetch ? { fetch: settings.fetch } : {}),
+            }),
+          ),
+        }
+      : {}),
+    ...(settings.secUserAgent
+      ? {
+          edgar: edgarProvider(
+            new EdgarClient({
+              userAgent: settings.secUserAgent,
+              ...(settings.fetch ? { fetch: settings.fetch } : {}),
+            }),
+          ),
+        }
+      : {}),
+    ...(settings.fredKey
+      ? {
+          fred: fredProvider(
+            new FredClient({
+              apiKey: settings.fredKey,
               ...(settings.fetch ? { fetch: settings.fetch } : {}),
             }),
           ),
